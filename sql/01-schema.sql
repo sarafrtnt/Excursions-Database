@@ -301,3 +301,58 @@ ALTER TABLE composizione
              ON UPDATE CASCADE
     ON DELETE RESTRICT
              DEFERRABLE INITIALLY DEFERRED;
+
+-- Database integrity constraints - revised December 2026
+
+ALTER TABLE servizio
+ADD CONSTRAINT fk_ditta
+FOREIGN KEY (Ditta)
+REFERENCES ditta(PartitaIva)
+ON UPDATE CASCADE
+ON DELETE RESTRICT;
+
+
+ALTER TABLE edizioneEscursione
+DROP CONSTRAINT check_partecipanti;
+
+ALTER TABLE edizioneEscursione
+ADD CONSTRAINT check_partecipanti
+CHECK (
+    NumPartecipantiMax > 0
+    AND NumSocio >= 0
+    AND NumNonSocio >= 0
+    AND NumPartecipantiMax >= NumSocio + NumNonSocio
+);
+
+ALTER TABLE edizioneEscursione
+ADD CONSTRAINT check_costo_totale
+CHECK (CostoTotale >= 0);
+
+
+ALTER TABLE edizioneEscursione
+DROP CONSTRAINT unique_dataInizio;
+
+ALTER TABLE edizioneEscursione
+ADD CONSTRAINT unique_edizione_data
+UNIQUE (CodEscursione, Percorso, DataInizio);
+
+
+ALTER TABLE tessera
+ADD CONSTRAINT check_emissione_scadenza
+CHECK (DataEmissione <= DataScadenza);
+
+
+ALTER TABLE pagamento
+ADD CONSTRAINT check_importo
+CHECK (Importo >= 0);
+
+
+ALTER TABLE registrazione
+ADD CONSTRAINT check_costo_registrazione
+CHECK (CostoRegistrazione >= 0);
+
+
+ALTER TABLE mezzoTrasporto
+ADD CONSTRAINT check_num_posti
+CHECK (NumPosti > 0);
+
